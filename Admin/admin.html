@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — MaintainIQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+  <div class="auth-card admin-card">
+    <div class="admin-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Admin Portal
+    </div>
+    <div class="auth-brand">
+      <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="#6366F1"/>
+        <rect x="2" y="2" width="28" height="28" rx="8" stroke="#4F46E5" stroke-width="2"/>
+        <path d="M16 6c-.7 0-1.4.1-2.1.3l-.3 1.1c-.5.2-1 .5-1.4.9l-1.1-.3c-.6.7-1.1 1.5-1.4 2.4l.9.9c-.1.4-.1.9 0 1.4l-.9.9c.3.9.8 1.7 1.4 2.4l1.1-.3c.4.4.9.7 1.4.9l.3 1.1c.7.2 1.4.3 2.1.3s1.4-.1 2.1-.3l.3-1.1c.5-.2 1-.5 1.4-.9l1.1.3c.6-.7 1.1-1.5 1.4-2.4l-.9-.9c.1-.4.1-.9 0-1.4l.9-.9c-.3-.9-.8-1.7-1.4-2.4l-1.1.3c-.4-.4-.9-.7-1.4-.9l-.3-1.1C17.4 6.1 16.7 6 16 6zm0 4c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3z" fill="#fff"/>
+      </svg>
+      <span>MaintainIQ</span>
+    </div>
+    <h1 class="auth-title">Admin Login</h1>
+    <p class="auth-subtitle">Authorized personnel access only. Secure login required.</p>
+    
+    <form id="adminLoginForm">
+      <div class="form-group">
+        <label for="adminEmail">Admin Email</label>
+        <input type="email" id="adminEmail" placeholder="admin@maintainiq.com" required>
+      </div>
+      <div class="form-group">
+        <label for="adminPassword">Password</label>
+        <input type="password" id="adminPassword" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Access Control Panel</button>
+    </form>
+
+    <p class="auth-footer-text">
+      <a href="../index.html">&larr; Back to Home</a>
+    </p>
+  </div>
+  <div class="auth-backdrop"></div>
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2.0.0/dist/umd/supabase.js"></script>
+<script src="../supabase.js"></script>
+<script>
+;(async function() {
+  const { data: { session } } = await supabaseClient.auth.getSession()
+  if (session && session.user.email === 'adminmustafa@gmail.com') {
+    window.location.replace('dashboard.html')
+  }
+})()
+</script>
+<script>
+document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault()
+
+  const email = document.getElementById('adminEmail').value.trim()
+  const password = document.getElementById('adminPassword').value
+
+  if (!email || !password) {
+    alert('Please enter email and password')
+    return
+  }
+
+  if (email !== 'adminmustafa@gmail.com') {
+    alert('Access denied. Only admin can login here.')
+    return
+  }
+
+  const submitBtn = e.target.querySelector('button[type="submit"]')
+  submitBtn.disabled = true
+  submitBtn.textContent = 'Authenticating...'
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password })
+    if (error) throw error
+
+    window.location.replace('dashboard.html')
+
+  } catch (err) {
+    alert(err.message)
+    submitBtn.disabled = false
+    submitBtn.textContent = 'Access Control Panel'
+  }
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — MaintainIQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',-apple-system,sans-serif;background:#0C0C0E;color:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-track{background:#0C0C0E}
+    ::-webkit-scrollbar-thumb{background:#2A2A2E;border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:#6366F1}
+
+    .app-layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+
+    .sidebar{background:#08080A;border-right:1px solid #2A2A2E;padding:20px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+    .sidebar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .sidebar-brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.4px}
+    .sidebar-brand span{background:linear-gradient(135deg,#fff,#A1A1AA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sidebar-nav{display:flex;flex-direction:column;gap:2px;flex:1}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#71717A;cursor:pointer;transition:all .2s ease;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+    .nav-item svg{width:18px;height:18px;flex-shrink:0}
+    .nav-item:hover{color:#A1A1AA;background:rgba(255,255,255,.03)}
+    .nav-item.active{color:#818CF8;background:rgba(99,102,241,.1)}
+    .sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid #2A2A2E;display:flex;flex-direction:column;gap:2px}
+
+    #adminAvatar{width:32px;height:32px;border-radius:50%;background:#6366F1;border:2px solid rgba(99,102,241,.3);color:#fff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:all .25s;position:relative}
+    #adminAvatar:hover{border-color:#818CF8}
+    #adminDropdown{display:none;position:absolute;top:calc(100% + 8px);left:0;background:#18181B;border:1px solid #2A2A2E;border-radius:10px;padding:16px;min-width:200px;box-shadow:0 12px 40px rgba(0,0,0,.4);z-index:100}
+    #adminDropdownEmail{font-size:12px;color:#71717A;margin-bottom:12px}
+
+    .main-area{padding:28px 32px;background:#0C0C0E;min-height:100vh}
+    .page-header{margin-bottom:28px}
+    .page-title{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+    .page-sub{font-size:13px;color:#71717A}
+
+    .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+    .stat-card{background:#121214;border:1px solid #2A2A2E;border-radius:10px;padding:18px 20px}
+    .stat-value{font-size:26px;font-weight:800;letter-spacing:-.04em;margin-bottom:4px}
+    .stat-card:nth-child(1) .stat-value{color:#818CF8}
+    .stat-card:nth-child(2) .stat-value{color:#34D399}
+    .stat-card:nth-child(3) .stat-value{color:#FBBF24}
+    .stat-card:nth-child(4) .stat-value{color:#EF4444}
+    .stat-label{font-size:12px;color:#71717A}
+
+    .page-section{display:none}
+    .page-section.active{display:block}
+
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+    .section-header h2{font-size:17px;font-weight:700}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s ease;border:none;font-family:inherit;white-space:nowrap}
+    .btn-primary{background:#6366F1;color:#fff}
+    .btn-primary:hover{background:#4F46E5;transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.3)}
+    .btn-red{background:#EF4444;color:#fff}
+    .btn-red:hover{background:#DC2626;transform:translateY(-1px);box-shadow:0 6px 20px rgba(239,68,68,.3)}
+    .btn-ghost{background:transparent;color:#71717A;border:1px solid #2A2A2E}
+    .btn-ghost:hover{color:#fff;border-color:#6366F1}
+
+    .table-wrap{background:#121214;border:1px solid #2A2A2E;border-radius:10px;overflow:hidden}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;padding:12px 16px;font-size:11px;font-weight:600;color:#71717A;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #2A2A2E;background:#0A0A0C}
+    td{padding:12px 16px;font-size:13px;border-bottom:1px solid #2A2A2E;color:#A1A1AA}
+    tr:last-child td{border-bottom:none}
+
+    .empty-state{text-align:center;padding:60px 20px;background:#121214;border:2px dashed #2A2A2E;border-radius:12px}
+    .empty-state svg{width:48px;height:48px;color:#2A2A2E;margin-bottom:12px}
+    .empty-state h3{font-size:16px;font-weight:700;margin-bottom:4px}
+    .empty-state p{font-size:13px;color:#71717A}
+    .status-badge{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;display:inline-block}
+    .status-working{background:rgba(251,191,36,.12);color:#FBBF24}
+    .status-progress{background:rgba(99,102,241,.12);color:#818CF8}
+    .status-resolved{background:rgba(52,211,153,.12);color:#34D399}
+    textarea{font-family:inherit}
+    .assign-select{padding:5px 8px;border-radius:6px;border:1px solid #2A2A2E;background:#18181B;color:#fff;font-size:12px;font-family:inherit;cursor:pointer;outline:none;max-width:160px}
+    .assign-select:focus{border-color:#6366F1}
+
+    /* Modal */
+    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-overlay.open{display:flex}
+    .modal{background:#121214;border:1px solid #2A2A2E;border-radius:14px;width:100%;max-width:480px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:modalIn .25s ease}
+    @keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #2A2A2E}
+    .modal-header h2{font-size:18px;font-weight:700}
+    .modal-close{background:none;border:none;color:#71717A;cursor:pointer;padding:4px;border-radius:6px;transition:all .2s}
+    .modal-close:hover{color:#fff;background:rgba(255,255,255,.05)}
+    .modal-close svg{width:20px;height:20px}
+    .modal-body{padding:24px}
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+    .form-group label{font-size:13px;font-weight:600;color:#A1A1AA}
+    .form-group input,.form-group select{padding:10px 12px;background:#18181B;border:1px solid #2A2A2E;border-radius:8px;color:#fff;font-size:13px;outline:none;transition:border-color .3s;font-family:inherit}
+    .form-group input:focus,.form-group select:focus{border-color:#6366F1}
+    .form-group input::placeholder{color:#71717A}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid #2A2A2E}
+
+    @media(max-width:1024px){
+      .app-layout{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .main-area{padding:20px}
+      .stats-row{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(max-width:768px){
+      .stats-row{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="8" fill="#6366F1"/><rect x="2" y="2" width="28" height="28" rx="8" stroke="#4F46E5" stroke-width="2"/><path d="M16 6c-.7 0-1.4.1-2.1.3l-.3 1.1c-.5.2-1 .5-1.4.9l-1.1-.3c-.6.7-1.1 1.5-1.4 2.4l.9.9c-.1.4-.1.9 0 1.4l-.9.9c.3.9.8 1.7 1.4 2.4l1.1-.3c.4.4.9.7 1.4.9l.3 1.1c.7.2 1.4.3 2.1.3s1.4-.1 2.1-.3l.3-1.1c.5-.2 1-.5 1.4-.9l1.1.3c.6-.7 1.1-1.5 1.4-2.4l-.9-.9c.1-.4.1-.9 0-1.4l.9-.9c-.3-.9-.8-1.7-1.4-2.4l-1.1.3c-.4-.4-.9-.7-1.4-.9l-.3-1.1C17.4 6.1 16.7 6 16 6zm0 4c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3z" fill="#fff"/></svg>
+        <span>MaintainIQ</span>
+      </div>
+      <div style="position:relative">
+        <button id="adminAvatar">A</button>
+        <div id="adminDropdown">
+          <div id="adminDropdownEmail" style="font-size:14px;font-weight:700;margin-bottom:2px;color:#fff">adminmustafa@gmail.com</div>
+          <div style="font-size:12px;color:#71717A;margin-bottom:12px">Administrator</div>
+          <button id="adminLogoutBtn" style="width:100%;padding:8px 12px;font-size:13px;color:#EF4444;background:transparent;border:1px solid rgba(239,68,68,.2);border-radius:8px;cursor:pointer;font-family:inherit;font-weight:500;transition:all .25s">Sign Out</button>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</button>
+      <button class="nav-item" data-page="assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Assets</button>
+      <button class="nav-item" data-page="complaints"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Complaints</button>
+      <button class="nav-item" data-page="technicians"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Technicians</button>
+      <button class="nav-item" data-page="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</button>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="../index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Back to Site</a>
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <!-- Dashboard -->
+    <div class="page-section active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Overview of your organization's assets.</p>
+      </div>
+      <div class="stats-row" id="dashStats">
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Total Assets</div></div>
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Electricity</div></div>
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">IT / Computer</div></div>
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Furniture</div></div>
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Plumber</div></div>
+      </div>
+      <div class="empty-state" id="dashEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <h3>No data yet</h3>
+        <p>Start by registering assets from the Assets section.</p>
+      </div>
+    </div>
+
+    <!-- Assets -->
+    <div class="page-section" id="page-assets">
+      <div class="page-header">
+        <h1 class="page-title">Assets</h1>
+        <p class="page-sub">Manage all registered assets in the system.</p>
+      </div>
+      <div class="section-header">
+        <h2>All Assets</h2>
+        <button class="btn btn-primary" id="addAssetBtn">+ Add Asset</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Category</th><th>Location</th><th>Added</th><th>Actions</th></tr></thead>
+          <tbody id="assetsTableBody">
+            <tr><td colspan="4" style="text-align:center;color:#71717A;padding:40px 16px">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Complaints -->
+    <div class="page-section" id="page-complaints">
+      <div class="page-header"><h1 class="page-title">Complaints</h1><p class="page-sub">Track and manage maintenance complaints.</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Asset</th><th>Description</th><th>Reported By</th><th>Assigned To</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="complaintsBody">
+            <tr><td colspan="5" style="text-align:center;color:#71717A;padding:40px 16px">No complaints yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Technicians -->
+    <div class="page-section" id="page-technicians">
+      <div class="page-header"><h1 class="page-title">Technicians</h1><p class="page-sub">Manage technicians and their assignments.</p></div>
+      <div class="section-header">
+        <h2>All Technicians</h2>
+        <button class="btn btn-primary" id="addTechBtn">+ Create Technician</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Full Name</th><th>Email</th><th>Category</th><th>Added</th></tr></thead>
+          <tbody id="techTableBody">
+            <tr><td colspan="4" style="text-align:center;color:#71717A;padding:40px 16px">No technicians yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="page-section" id="page-history">
+      <div class="page-header"><h1 class="page-title">History</h1><p class="page-sub">Complete maintenance and activity history.</p></div>
+      <div class="section-header"><h2>Maintenance Logs</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Technician</th><th>Asset</th><th>Changes Made</th><th>Parts Used</th><th>Date</th></tr></thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" style="text-align:center;color:#71717A;padding:40px 16px">No history yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Add Asset Modal -->
+<div class="modal-overlay" id="addAssetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Register New Asset</h2>
+      <button class="modal-close" id="closeModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p id="modalDesc" style="color:#71717A;font-size:14px;margin-bottom:20px">Fill in the details below to register a new asset.</p>
+      <input type="hidden" id="editAssetId">
+      <div class="form-group">
+        <label for="assetName">Asset Name</label>
+        <input type="text" id="assetName" placeholder="e.g. Air Conditioner Unit 01">
+      </div>
+      <div class="form-group">
+        <label for="assetCategory">Category</label>
+        <select id="assetCategory">
+          <option value="">Select category</option>
+          <option value="Electricity">Electricity</option>
+          <option value="IT/Computer">IT / Computer</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Plumber">Plumber</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="assetLocation">Location</label>
+        <input type="text" id="assetLocation" placeholder="e.g. Room 201, Main Building">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancelModal">Cancel</button>
+      <button class="btn btn-primary" id="saveAsset">Save Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Technician Modal -->
+<div class="modal-overlay" id="addTechModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Create Technician</h2>
+      <button class="modal-close" id="closeTechModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:#71717A;font-size:14px;margin-bottom:20px">Create a new technician account. The technician will use these credentials to sign in.</p>
+      <div class="form-group">
+        <label for="techFullName">Full Name</label>
+        <input type="text" id="techFullName" placeholder="e.g. John Doe">
+      </div>
+      <div class="form-group">
+        <label for="techEmailInput">Email Address</label>
+        <input type="email" id="techEmailInput" placeholder="technician@maintainiq.com">
+      </div>
+      <div class="form-group">
+        <label for="techCategory">Category</label>
+        <select id="techCategory">
+          <option value="">Select category</option>
+          <option value="Electricity">Electricity</option>
+          <option value="IT/Computer">IT / Computer</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Plumber">Plumber</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="techPasswordInput">Password</label>
+        <input type="password" id="techPasswordInput" placeholder="Create a password">
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancelTechModal">Cancel</button>
+      <button class="btn btn-primary" id="saveTechBtn">Create Technician</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal" style="max-width:380px;text-align:center">
+    <div class="modal-header">
+      <h2>Asset QR Code</h2>
+      <button class="modal-close" id="closeQrAdminModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p id="qrAssetName" style="font-size:15px;font-weight:700;margin-bottom:16px"></p>
+      <div id="qrCodeContainer" style="display:flex;justify-content:center;margin:0 auto"></div>
+      <p style="font-size:12px;color:#71717A;margin-top:16px">Scan this QR code to report an issue for this asset.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.0.0/dist/umd/supabase.js"></script>
+<script src="../supabase.js"></script>
+<script>
+let allAssets = []
+
+;(async function() {
+  const { data: { session } } = await supabaseClient.auth.getSession()
+  if (!session || session.user?.email !== 'adminmustafa@gmail.com') {
+    window.location.replace('admin.html')
+    return
+  }
+  loadAssets()
+  loadTechnicians()
+})()
+
+async function loadAssets() {
+  allAssets = []
+  const { data: assets } = await supabaseClient.from('assets').select('*').order('created_at', { ascending: false })
+  allAssets = assets || []
+  renderAssets(allAssets)
+  renderStats(allAssets)
+}
+
+function renderAssets(assets) {
+  const tbody = document.getElementById('assetsTableBody')
+  if (!assets.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#71717A;padding:40px 16px">No assets registered yet</td></tr>'
+    return
+  }
+  tbody.innerHTML = assets.map(a => `
+    <tr>
+      <td style="font-weight:600;color:#fff">${a.name}</td>
+      <td><span style="padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(99,102,241,.12);color:#818CF8">${a.category}</span></td>
+      <td>${a.location}</td>
+      <td style="color:#71717A">${new Date(a.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
+      <td>
+        <button onclick="editAsset('${a.id}')" style="padding:5px 10px;border-radius:6px;border:1px solid #2A2A2E;background:transparent;color:#818CF8;font-size:12px;cursor:pointer;font-family:inherit;margin-right:6px;transition:all .2s" onmouseover="this.style.borderColor='#818CF8'" onmouseout="this.style.borderColor='#2A2A2E'">Edit</button>
+        <button onclick="deleteAsset('${a.id}')" style="padding:5px 10px;border-radius:6px;border:1px solid rgba(239,68,68,.2);background:transparent;color:#EF4444;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s" onmouseover="this.style.borderColor='#EF4444'" onmouseout="this.style.borderColor='rgba(239,68,68,.2)'">Delete</button>
+        <button onclick="showAssetQr('${a.id}','${a.name.replace(/'/g,"\\'")}')" style="padding:5px 10px;border-radius:6px;border:1px solid rgba(16,185,129,.2);background:transparent;color:#34D399;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s" onmouseover="this.style.borderColor='#34D399'" onmouseout="this.style.borderColor='rgba(16,185,129,.2)'">View QR Code</button>
+      </td>
+    </tr>
+  `).join('')
+}
+
+function editAsset(id) {
+  const asset = allAssets.find(a => a.id === id)
+  if (!asset) return
+  document.getElementById('modalTitle').textContent = 'Edit Asset'
+  document.getElementById('modalDesc').textContent = 'Update the asset details below.'
+  document.getElementById('editAssetId').value = id
+  document.getElementById('assetName').value = asset.name
+  document.getElementById('assetCategory').value = asset.category
+  document.getElementById('assetLocation').value = asset.location
+  document.getElementById('saveAsset').textContent = 'Update Asset'
+  document.getElementById('addAssetModal').classList.add('open')
+}
+
+async function deleteAsset(id) {
+  if (!confirm('Are you sure you want to delete this asset?')) return
+  try {
+    const { error } = await supabaseClient.from('assets').delete().eq('id', id)
+    if (error) throw error
+    loadAssets()
+  } catch (err) {
+    alert(err.message)
+  }
+}
+
+let qrInstance = null
+function showAssetQr(id, name) {
+  document.getElementById('qrAssetName').textContent = name
+  const container = document.getElementById('qrCodeContainer')
+  container.innerHTML = ''
+  if (qrInstance) { qrInstance.clear(); qrInstance = null }
+  qrInstance = new QRCode(container, {
+    text: id,
+    width: 200,
+    height: 200,
+    colorDark: '#ffffff',
+    colorLight: '#121214',
+    correctLevel: QRCode.CorrectLevel.H
+  })
+  document.getElementById('qrModal').classList.add('open')
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const closeQrBtn = document.getElementById('closeQrAdminModal')
+  const qrModal = document.getElementById('qrModal')
+  if (closeQrBtn) closeQrBtn.addEventListener('click', () => qrModal.classList.remove('open'))
+  if (qrModal) qrModal.addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open') })
+})
+
+function renderStats(assets) {
+  const total = assets.length
+  const elec = assets.filter(a => a.category === 'Electricity').length
+  const it = assets.filter(a => a.category === 'IT/Computer').length
+  const fur = assets.filter(a => a.category === 'Furniture').length
+  const plu = assets.filter(a => a.category === 'Plumber').length
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total Assets</div></div>
+    <div class="stat-card"><div class="stat-value">${elec}</div><div class="stat-label">Electricity</div></div>
+    <div class="stat-card"><div class="stat-value">${it}</div><div class="stat-label">IT / Computer</div></div>
+    <div class="stat-card"><div class="stat-value">${fur}</div><div class="stat-label">Furniture</div></div>
+    <div class="stat-card"><div class="stat-value">${plu}</div><div class="stat-label">Plumber</div></div>
+  `
+  document.getElementById('dashEmpty').style.display = total ? 'none' : 'block'
+}
+
+// Sidebar nav
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+    item.classList.add('active')
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'))
+    document.getElementById('page-' + item.dataset.page).classList.add('active')
+  })
+})
+
+// Avatar dropdown
+const adminAvatar = document.getElementById('adminAvatar')
+const adminDropdown = document.getElementById('adminDropdown')
+let ddOpen = false
+adminAvatar.addEventListener('click', (e) => {
+  e.stopPropagation()
+  ddOpen = !ddOpen
+  adminDropdown.style.display = ddOpen ? 'block' : 'none'
+})
+document.addEventListener('click', () => { ddOpen = false; adminDropdown.style.display = 'none' })
+adminDropdown.addEventListener('click', (e) => e.stopPropagation())
+
+// Logout
+document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut()
+  window.location.href = 'admin.html'
+})
+
+// Modal
+const modal = document.getElementById('addAssetModal')
+const openBtns = document.querySelectorAll('#addAssetBtn')
+const closeBtn = document.getElementById('closeModal')
+const cancelBtn = document.getElementById('cancelModal')
+
+function resetModal() {
+  document.getElementById('modalTitle').textContent = 'Register New Asset'
+  document.getElementById('modalDesc').textContent = 'Fill in the details below to register a new asset.'
+  document.getElementById('editAssetId').value = ''
+  document.getElementById('assetName').value = ''
+  document.getElementById('assetCategory').value = ''
+  document.getElementById('assetLocation').value = ''
+  document.getElementById('saveAsset').textContent = 'Save Asset'
+}
+
+if (openBtns.length) openBtns.forEach(b => b.addEventListener('click', () => { resetModal(); modal.classList.add('open') }))
+if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('open'))
+if (cancelBtn) cancelBtn.addEventListener('click', () => modal.classList.remove('open'))
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open') })
+
+// Save / Update asset
+document.getElementById('saveAsset').addEventListener('click', async () => {
+  const name = document.getElementById('assetName').value.trim()
+  const category = document.getElementById('assetCategory').value
+  const location = document.getElementById('assetLocation').value.trim()
+  const editId = document.getElementById('editAssetId').value
+
+  if (!name || !category || !location) {
+    alert('Please fill all fields')
+    return
+  }
+
+  const btn = document.getElementById('saveAsset')
+  btn.disabled = true
+  btn.textContent = 'Saving...'
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession()
+
+    if (editId) {
+      // Update existing asset
+      const { error } = await supabaseClient.from('assets').update({ name, category, location }).eq('id', editId)
+      if (error) throw error
+    } else {
+      // Insert new asset
+      const { error } = await supabaseClient.from('assets').insert([{ name, category, location, created_by: session?.user?.id }])
+      if (error) throw error
+    }
+
+    alert(editId ? 'Asset updated!' : 'Asset registered!')
+    modal.classList.remove('open')
+    loadAssets()
+  } catch (err) {
+    alert(err.message)
+  }
+
+  btn.disabled = false
+  btn.textContent = editId ? 'Update Asset' : 'Save Asset'
+})
+
+// ===== Technicians =====
+let allTechnicians = []
+
+async function loadTechnicians() {
+  const { data: techs } = await supabaseClient.from('technicians').select('*').order('created_at', { ascending: false })
+  allTechnicians = techs || []
+  renderTech(allTechnicians)
+}
+
+function renderTech(techs) {
+  const tbody = document.getElementById('techTableBody')
+  if (!techs.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#71717A;padding:40px 16px">No technicians yet</td></tr>'
+    return
+  }
+  tbody.innerHTML = techs.map(t => `
+    <tr>
+      <td style="font-weight:600;color:#fff">${t.full_name}</td>
+      <td>${t.email}</td>
+      <td><span style="padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(99,102,241,.12);color:#818CF8">${t.category}</span></td>
+      <td style="color:#71717A">${new Date(t.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
+    </tr>
+  `).join('')
+}
+
+// Add technician modal
+const techModal = document.getElementById('addTechModal')
+const openTechBtn = document.getElementById('addTechBtn')
+const closeTechBtn = document.getElementById('closeTechModal')
+const cancelTechBtn = document.getElementById('cancelTechModal')
+
+if (openTechBtn) openTechBtn.addEventListener('click', () => {
+  document.getElementById('techFullName').value = ''
+  document.getElementById('techEmailInput').value = ''
+  document.getElementById('techCategory').value = ''
+  document.getElementById('techPasswordInput').value = ''
+  techModal.classList.add('open')
+})
+if (closeTechBtn) closeTechBtn.addEventListener('click', () => techModal.classList.remove('open'))
+if (cancelTechBtn) cancelTechBtn.addEventListener('click', () => techModal.classList.remove('open'))
+techModal.addEventListener('click', (e) => { if (e.target === techModal) techModal.classList.remove('open') })
+
+document.getElementById('saveTechBtn').addEventListener('click', async () => {
+  const fullName = document.getElementById('techFullName').value.trim()
+  const email = document.getElementById('techEmailInput').value.trim()
+  const category = document.getElementById('techCategory').value
+  const password = document.getElementById('techPasswordInput').value
+
+  if (!fullName || !email || !category || !password) {
+    alert('Please fill all fields')
+    return
+  }
+
+  if (password.length < 6) {
+    alert('Password must be at least 6 characters')
+    return
+  }
+
+  const btn = document.getElementById('saveTechBtn')
+  btn.disabled = true
+  btn.textContent = 'Creating...'
+
+  try {
+    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName, category } }
+    })
+    if (authError) throw authError
+
+    const { error: insertError } = await supabaseClient.from('technicians').insert([{
+      full_name: fullName,
+      email,
+      category
+    }])
+    if (insertError) throw insertError
+
+    alert('Technician created successfully!')
+    techModal.classList.remove('open')
+    loadTechnicians()
+  } catch (err) {
+    alert(err.message)
+  }
+
+  btn.disabled = false
+  btn.textContent = 'Create Technician'
+})
+
+// ===== Complaints =====
+let allComplaints = []
+
+async function loadComplaints() {
+  const { data: complaints } = await supabaseClient.from('complaints').select('*').order('created_at', { ascending: false })
+  allComplaints = complaints || []
+  const { data: techs } = await supabaseClient.from('technicians').select('email, full_name')
+  renderComplaints(allComplaints, techs || [])
+}
+
+function renderComplaints(complaints, techs) {
+  const tbody = document.getElementById('complaintsBody')
+  if (!complaints.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#71717A;padding:40px 16px">No complaints yet</td></tr>'
+    return
+  }
+  tbody.innerHTML = complaints.map(c => {
+    const cls = c.status === 'Working' ? 'status-working' : c.status === 'In Progress' ? 'status-progress' : 'status-resolved'
+    const options = techs.map(t =>
+      `<option value="${t.email}" ${c.assigned_to === t.email ? 'selected' : ''}>${t.full_name}</option>`
+    ).join('')
+    return `<tr>
+      <td style="font-weight:600;color:#fff">${c.asset_name}</td>
+      <td>${c.description}</td>
+      <td style="color:#A1A1AA;font-size:12px">${c.created_by}</td>
+      <td>
+        <select class="assign-select" data-id="${c.id}" onchange="assignComplaint('${c.id}', this.value)">
+          <option value="">Unassigned</option>
+          ${options}
+        </select>
+      </td>
+      <td><span class="status-badge ${cls}">${c.status}</span></td>
+      <td style="color:#71717A">${new Date(c.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
+    </tr>`
+  }).join('')
+}
+
+async function assignComplaint(id, email) {
+  // Find technician name
+  let techName = ''
+  if (email) {
+    const { data } = await supabaseClient.from('technicians').select('full_name').eq('email', email).single()
+    if (data) techName = data.full_name
+  }
+  await supabaseClient.from('complaints').update({ assigned_to: email, assigned_tech_name: techName }).eq('id', id)
+  loadComplaints()
+}
+
+async function loadHistory() {
+  const { data: logs } = await supabaseClient.from('maintenance_logs').select('*').order('created_at', { ascending: false })
+  const tbody = document.getElementById('historyBody')
+  if (!logs || !logs.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#71717A;padding:40px 16px">No maintenance history yet</td></tr>'
+    return
+  }
+  tbody.innerHTML = logs.map(l => `
+    <tr>
+      <td style="font-weight:600;color:#fff">${l.technician_name}</td>
+      <td style="color:#fff">${l.asset_name}</td>
+      <td>${l.changes_made}</td>
+      <td>${l.parts_used || '-'}</td>
+      <td style="color:#71717A">${new Date(l.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td>
+    </tr>
+  `).join('')
+}
+
+loadComplaints()
+loadTechnicians()
+loadHistory()
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — MaintainIQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./login.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="#6366F1"/>
+        <rect x="2" y="2" width="28" height="28" rx="8" stroke="#4F46E5" stroke-width="2"/>
+        <path d="M16 6c-.7 0-1.4.1-2.1.3l-.3 1.1c-.5.2-1 .5-1.4.9l-1.1-.3c-.6.7-1.1 1.5-1.4 2.4l.9.9c-.1.4-.1.9 0 1.4l-.9.9c.3.9.8 1.7 1.4 2.4l1.1-.3c.4.4.9.7 1.4.9l.3 1.1c.7.2 1.4.3 2.1.3s1.4-.1 2.1-.3l.3-1.1c.5-.2 1-.5 1.4-.9l1.1.3c.6-.7 1.1-1.5 1.4-2.4l-.9-.9c.1-.4.1-.9 0-1.4l.9-.9c-.3-.9-.8-1.7-1.4-2.4l-1.1.3c-.4-.4-.9-.7-1.4-.9l-.3-1.1C17.4 6.1 16.7 6 16 6zm0 4c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3z" fill="#fff"/>
+      </svg>
+      <span>MaintainIQ</span>
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to your account.</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="name@example.com" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+
+    <p class="auth-footer-text">
+      Don't have an account? <a href="../Signup/signup.html">Create one</a>
+    </p>
+  </div>
+  <div class="auth-backdrop"></div>
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2.0.0/dist/umd/supabase.js"></script>
+<script src="../supabase.js"></script>
+<script>
+;(async function() {
+  const { data: { session } } = await supabaseClient.auth.getSession()
+  if (session) {
+    if (session.user.email === 'adminmustafa@gmail.com') {
+      window.location.replace('../Admin/dashboard.html')
+    } else {
+      const { data: tech } = await supabaseClient.from('technicians').select('id').eq('email', session.user.email).maybeSingle()
+      if (tech) window.location.replace('../TechDashboard/techdashboard.html')
+      else window.location.replace('../index.html')
+    }
+  }
+})()
+</script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault()
+
+  const email = document.getElementById('loginEmail').value.trim()
+  const password = document.getElementById('loginPassword').value
+
+  if (!email || !password) {
+    alert('Please enter email and password')
+    return
+  }
+
+  const submitBtn = e.target.querySelector('button[type="submit"]')
+  submitBtn.disabled = true
+  submitBtn.textContent = 'Signing in...'
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password })
+    if (error) throw error
+
+    if (email === 'adminmustafa@gmail.com') {
+      window.location.href = '../Admin/dashboard.html'
+    } else {
+      const { data: tech } = await supabaseClient.from('technicians').select('id').eq('email', email).maybeSingle()
+      if (tech) window.location.href = '../TechDashboard/techdashboard.html'
+      else window.location.href = '../index.html'
+    }
+  } catch (err) {
+    alert(err.message)
+    submitBtn.disabled = false
+    submitBtn.textContent = 'Sign In'
+  }
+})
+</script>
+</body>
+</html>
